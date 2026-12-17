@@ -1,0 +1,6 @@
+{
+  "name": "MediVault",
+  "description": "AI-powered Smart Health QR Card and consent-based medical record exchange for patients, doctors, hospitals, laboratories, and pharmacies.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

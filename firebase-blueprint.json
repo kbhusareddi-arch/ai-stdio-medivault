@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account and mobile OTP verification status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "mobile": { "type": "string", "maxLength": 24 },
+        "mobileVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "mobileVerified", "createdAt", "updatedAt"]
+    },
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Digital health profile owned by a patient.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dob": { "type": "string", "maxLength": 32 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "phone": { "type": "string", "maxLength": 24 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 24 },
+        "allergies": { "type": "array" },
+        "chronicConditions": { "type": "array" },
+        "currentMedications": { "type": "array" },
+        "emergencyQrEnabled": { "type": "boolean" },
+        "aiSummary": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "ownerUid", "fullName", "dob", "gender", "bloodGroup", "emergencyQrEnabled", "createdAt", "updatedAt"]
+    },
+    "MedicalReport": {
+      "title": "MedicalReport",
+      "description": "Uploaded medical report with AI-extracted clinical structure.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Blood Report", "ECG", "X-Ray", "MRI", "CT Scan", "Prescription", "Discharge Summary", "Other"] },
+        "facilityName": { "type": "string", "maxLength": 160 },
+        "reportDate": { "type": "string", "maxLength": 32 },
+        "fileType": { "type": "string", "maxLength": 64 },
+        "previewUrl": { "type": "string", "maxLength": 350000 },
+        "extractedText": { "type": "string", "maxLength": 12000 },
+        "aiSummary": { "type": "string", "maxLength": 4000 },
+        "findingsJson": { "type": "string", "maxLength": 8000 },
+        "status": { "type": "string", "enum": ["uploaded", "analyzed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "patientId", "patientOwnerUid", "uploadedByUid", "title", "category", "status", "createdAt"]
+    },
+    "DiagnosisRecord": {
+      "title": "DiagnosisRecord",
+      "description": "Doctor consultation, diagnosis, clinical advice, and follow-up.",
+      "type": "object",
+      "properties": {
+        "diagnosisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "hospitalName": { "type": "string", "maxLength": 160 },
+        "condition": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "clinicalNotes": { "type": "string", "maxLength": 4000 },
+        "advice": { "type": "string", "maxLength": 2000 },
+        "followUpDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["diagnosisId", "patientId", "doctorUid", "doctorName", "condition", "createdAt"]
+    },
+    "PrescriptionOrder": {
+      "title": "PrescriptionOrder",
+      "description": "Digital prescription routed from Doctor to Patient and Pharmacy.",
+      "type": "object",
+      "properties": {
+        "prescriptionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "doctorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "pharmacyOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyName": { "type": "string", "maxLength": 160 },
+        "medicines": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "safetyStatus": { "type": "string", "enum": ["safe", "caution", "high_risk"] },
+        "safetySummary": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["issued", "verified", "dispensed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prescriptionId", "patientId", "patientOwnerUid", "doctorUid", "doctorName", "pharmacyOwnerUid", "medicines", "status", "createdAt", "updatedAt"]
+    },
+    "LabOrder": {
+      "title": "LabOrder",
+      "description": "Laboratory test request routed from Doctor to Laboratory and Patient.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "doctorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "labOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "labName": { "type": "string", "maxLength": 160 },
+        "testName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "priority": { "type": "string", "enum": ["Routine", "Urgent", "STAT"] },
+        "clinicalNotes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["requested", "sample_collected", "processing", "completed"] },
+        "resultSummary": { "type": "string", "maxLength": 4000 },
+        "reportId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "patientId", "patientOwnerUid", "doctorUid", "doctorName", "labOwnerUid", "testName", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment at a hospital or clinic.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "hospitalOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hospitalName": { "type": "string", "maxLength": 160 },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 120 },
+        "scheduledFor": { "type": "string", "maxLength": 64 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appointmentId", "patientId", "patientOwnerUid", "hospitalOwnerUid", "doctorName", "scheduledFor", "status", "createdAt", "updatedAt"]
+    },
+    "ConsentRequest": {
+      "title": "ConsentRequest",
+      "description": "Patient consent request generated when a doctor scans a QR code.",
+      "type": "object",
+      "properties": {
+        "consentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requesterRole": { "type": "string", "enum": ["doctor", "hospital"] },
+        "facilityName": { "type": "string", "maxLength": 160 },
+        "purpose": { "type": "string", "maxLength": 400 },
+        "emergencyMode": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["consentId", "patientId", "patientOwnerUid", "requesterUid", "requesterName", "requesterRole", "emergencyMode", "status", "createdAt", "updatedAt"]
+    },
+    "PatientGrant": {
+      "title": "PatientGrant",
+      "description": "Deterministic consent grant enabling rule-enforced doctor read access.",
+      "type": "object",
+      "properties": {
+        "grantId": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "granteeUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["grantId", "patientId", "patientOwnerUid", "granteeUid", "consentId", "createdAt"]
+    },
+    "ProviderEntity": {
+      "title": "ProviderEntity",
+      "description": "Registered Doctor, Hospital, Laboratory, or Pharmacy entity.",
+      "type": "object",
+      "properties": {
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerType": { "type": "string", "enum": ["doctor", "hospital", "laboratory", "pharmacy"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "licenseNumber": { "type": "string", "maxLength": 64 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "hospitalName": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "ownerUid", "providerType", "name", "verified", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification for consent, report, prescription, or appointment updates.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "category": { "type": "string", "enum": ["consent", "report", "prescription", "appointment", "security"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientUid", "title", "message", "category", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit log entry for security and compliance tracking.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorRole", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account and OTP verification state."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Patient digital health profiles."
+    },
+    "/patients/{patientId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/MedicalReport" },
+      "description": "Patient uploaded and AI-analyzed medical reports."
+    },
+    "/patients/{patientId}/diagnoses/{diagnosisId}": {
+      "schema": { "$ref": "#/entities/DiagnosisRecord" },
+      "description": "Doctor diagnoses and clinical advice."
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/PrescriptionOrder" },
+      "description": "Digital prescriptions shared across Doctor, Patient, and Pharmacy."
+    },
+    "/labOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/LabOrder" },
+      "description": "Laboratory test orders shared across Doctor, Patient, and Laboratory."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Hospital and doctor appointments."
+    },
+    "/consents/{consentId}": {
+      "schema": { "$ref": "#/entities/ConsentRequest" },
+      "description": "Consent requests triggered by QR scans."
+    },
+    "/patientGrants/{grantId}": {
+      "schema": { "$ref": "#/entities/PatientGrant" },
+      "description": "Deterministic consent grants allowing doctor access."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderEntity" },
+      "description": "Registered doctors, hospitals, laboratories, and pharmacies."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notification inbox."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and access audit trail."
+    }
+  }
+}
